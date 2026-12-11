@@ -768,7 +768,6 @@ func saveGtkRc20() {
 		"# Any customization should be done in ~/.gtkrc-2.0.mine instead.",
 		"",
 	}
-	lines = append(lines, fmt.Sprintf("include \"%s/.gtkrc-2.0.mine\"", home))
 
 	lines = append(lines, fmt.Sprintf("gtk-theme-name=\"%s\"", gsettings.gtkTheme))
 	lines = append(lines, fmt.Sprintf("gtk-icon-theme-name=\"%s\"", gsettings.iconTheme))
@@ -848,6 +847,10 @@ func saveGtkRc20() {
 	} else {
 		v = 0
 	}
+
+	// Included last so settings in the .mine file take precedence
+	lines = append(lines, "")
+	lines = append(lines, fmt.Sprintf("include \"%s/.gtkrc-2.0.mine\"", home))
 
 	for _, l := range lines {
 		log.Debug(l)
