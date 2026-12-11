@@ -160,6 +160,16 @@ func loadGtkConfig() {
 	log.Debugf("gtk-application-prefer-dark-theme: %v", gtkConfig.applicationPreferDarkTheme)
 }
 
+// xftRgba returns the subpixel order to write to GTK and Xft settings. The
+// order only applies to "rgba" antialiasing, otherwise it must be "none" or
+// grayscale and none antialiasing would still render with subpixels.
+func xftRgba(antialiasing, rgbaOrder string) string {
+	if antialiasing == "rgba" {
+		return rgbaOrder
+	}
+	return "none"
+}
+
 func intValue(s string) int {
 	i, err := strconv.Atoi(s)
 	if err == nil {
@@ -665,7 +675,7 @@ func saveGtkIni3() {
 	}
 	lines = append(lines, fmt.Sprintf("gtk-xft-hintstyle=%s", fh))
 
-	lines = append(lines, fmt.Sprintf("gtk-xft-rgba=%s", gsettings.fontRgbaOrder))
+	lines = append(lines, fmt.Sprintf("gtk-xft-rgba=%s", xftRgba(gsettings.fontAntialiasing, gsettings.fontRgbaOrder)))
 
 	if gsettings.colorScheme == "prefer-dark" {
 		v = 1
@@ -841,7 +851,7 @@ func saveGtkRc20() {
 	}
 	lines = append(lines, fmt.Sprintf("gtk-xft-hintstyle=\"%s\"", fh))
 
-	lines = append(lines, fmt.Sprintf("gtk-xft-rgba=\"%s\"", gsettings.fontRgbaOrder))
+	lines = append(lines, fmt.Sprintf("gtk-xft-rgba=\"%s\"", xftRgba(gsettings.fontAntialiasing, gsettings.fontRgbaOrder)))
 
 	if gtkConfig.applicationPreferDarkTheme {
 		v = 1
@@ -912,7 +922,7 @@ func saveXsettingsd() {
 	}
 	lines = append(lines, fmt.Sprintf("Xft/HintStyle \"%s\"", fh))
 
-	lines = append(lines, fmt.Sprintf("Xft/RGBA \"%s\"", gsettings.fontRgbaOrder))
+	lines = append(lines, fmt.Sprintf("Xft/RGBA \"%s\"", xftRgba(gsettings.fontAntialiasing, gsettings.fontRgbaOrder)))
 
 	for _, l := range lines {
 		log.Debug(l)
